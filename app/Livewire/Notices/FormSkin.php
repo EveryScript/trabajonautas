@@ -40,10 +40,14 @@ class FormSkin extends Component
     private function processAndSaveImage($property, $key)
     {
         $setting = TbnSetting::where('key', $key)->first();
+        $oldPath = $setting?->value;
 
-        if ($setting && $setting->value)
-            Storage::disk('public')->delete($setting->value);
-        $path = $this->$property->store('ajustes', 'public');
+        $file = $this->{$property} ?? null;
+        if (! $file || ! method_exists($file, 'store')) {
+            return;
+        }
+
+        $path = $file->store('ajustes', 'public');
 
         TbnSetting::updateOrCreate(
             ['key' => $key],
